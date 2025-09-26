@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Restaurants Universitaires</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f2f6fa;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background-color: #004080;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+    main {
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+    }
+    .restaurant-card {
+      background-color: white;
+      border-radius: 15px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+      padding: 20px;
+      width: 320px;
+      text-align: center;
+      transition: transform 0.2s;
+    }
+    .restaurant-card:hover {
+      transform: translateY(-5px);
+    }
+    .restaurant-card h2 {
+      margin-top: 0;
+    }
+    .meals {
+      font-size: 1.2em;
+      margin: 10px 0;
+    }
+    canvas {
+      margin-top: 15px;
+    }
+    button {
+      margin-top: 15px;
+      background-color: #004080;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background-color: #0066cc;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Restaurants Universitaires</h1>
+  <p>Repas restants & niveau d'affluence en temps réel</p>
+</header>
+
+<main id="restaurant-list"></main>
+
+<script>
+  // Données fictives (à remplacer par une API)
+  const restaurants = [
+    { name: "RU Campus Nord", mealsLeft: 120, affluence: [20, 40, 60, 80, 60, 40, 30] },
+    { name: "RU Campus Sud", mealsLeft: 50, affluence: [50, 70, 100, 120, 90, 60, 30] },
+    { name: "RU Centre-ville", mealsLeft: 200, affluence: [10, 30, 50, 40, 30, 20, 10] }
+  ];
+
+  const container = document.getElementById('restaurant-list');
+
+  function renderRestaurants() {
+    container.innerHTML = '';
+    restaurants.forEach((r, index) => {
+      const card = document.createElement('div');
+      card.className = 'restaurant-card';
+      card.innerHTML = `
+        <h2>${r.name}</h2>
+        <div class="meals">🍽️ Repas restants : <b>${r.mealsLeft}</b></div>
+        <canvas id="chart-${index}" width="300" height="200"></canvas>
+        <button onclick="refreshData(${index})">Actualiser</button>
+      `;
+      container.appendChild(card);
+
+      // Création du graphique
+      const ctx = document.getElementById(`chart-${index}`).getContext('2d');
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ["11h30", "12h", "12h30", "13h", "13h30", "14h", "14h30"],
+          datasets: [{
+            label: 'Affluence (personnes)',
+            data: r.affluence,
+            backgroundColor: 'rgba(0, 102, 204, 0.6)',
+            borderColor: '#004080',
+            borderWidth: 1,
+            borderRadius: 5
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { stepSize: 20 }
+            }
+          }
+        }
+      });
+    });
+  }
+
+  function refreshData(index) {
+    // Simulation : chiffres aléatoires
+    restaurants[index].mealsLeft = Math.max(0, restaurants[index].mealsLeft - Math.floor(Math.random() * 10));
+    restaurants[index].affluence = restaurants[index].affluence.map(v => Math.max(0, v + (Math.random()*20 - 10)));
+    renderRestaurants();
+  }
+
+  renderRestaurants();
+</script>
+
+</body>
+</html>
